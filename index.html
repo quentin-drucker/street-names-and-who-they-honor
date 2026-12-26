@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Street Names and Who They Honor</title>
+<meta name="description" content="Downtown Seattle as an enamel map. Sweep a flame along the streets and each one melts into the color of who it honors, with a source for every name.">
+<meta name="theme-color" content="#c3d2cb">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Street Names and Who They Honor">
+<meta property="og:description" content="Downtown Seattle as an enamel map. Fire a street and see who its name honors.">
+<meta property="og:url" content="https://quentin-drucker.github.io/street-names-and-who-they-honor/">
+<meta property="og:image" content="https://quentin-drucker.github.io/street-names-and-who-they-honor/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233a2a2c'/%3E%3Cpath d='M3 22 29 9' stroke='%23e9b964' stroke-width='11'/%3E%3Cpath d='M3 22 29 9' stroke='%231b49cf' stroke-width='7.500'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="map" tabindex="0" aria-label="Enamel map of downtown Seattle. Every street is also in the list of names."></canvas>
+
+<header class="plate title">
+  <h1>Street Names <span>and Who They Honor</span></h1>
+  <p>Downtown Seattle. <b id="progress"></b></p>
+</header>
+
+<nav class="tools" aria-label="Map tools">
+  <button id="names-toggle" class="plate small" aria-expanded="false" aria-controls="legend">Names</button>
+  <button id="fire-all" class="plate small">Fire all</button>
+  <button id="reset" class="plate small">Start over</button>
+  <button id="sound" class="plate small" aria-pressed="true">Sound on</button>
+</nav>
+
+<section id="legend" class="plate" aria-label="Who the streets honor">
+  <div class="scroll">
+  <div class="chips">
+    <button data-filter="woman" aria-pressed="false">Named for a woman</button>
+    <button data-filter="unsure" aria-pressed="false">Origin uncertain</button>
+  </div>
+  <div id="kinds"></div>
+  <p class="fine">Speckled glass marks an uncertain origin. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</p>
+  </div>
+</section>
+
+<article id="card" class="plate" hidden tabindex="-1" aria-live="polite"></article>
+
+<form id="years" class="plate" aria-label="Timeline of names">
+  <button id="play" type="button">Play the years</button>
+  <input id="year" type="range" min="1853" max="2026" value="2026" aria-label="Show names given by this year">
+  <output id="year-out" for="year"></output>
+</form>
+
+<div id="tip" class="plate" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<p id="hint"></p>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
