@@ -18,13 +18,17 @@ Downtown Seattle as a tabletop enamel map. Every street is a channel of powdered
 
 ![King Street selected: it honors William Rufus King, vice president for 45 days](docs/story.webp)
 
-| Control | Mouse | Touch |
-|---|---|---|
-| Fire streets | move | slide one finger |
-| Read a story | click | tap |
-| Move the map | drag, or arrow keys | two fingers |
-| Zoom | scroll | pinch |
-| Turn | right-drag | |
+A guide to the controls opens on every visit. **Controls**, or `?`, brings it back.
+
+| Control | Mouse | Keyboard | Touch |
+|---|---|---|---|
+| Fire streets | move over them | choose a name in the list | slide one finger |
+| Read a story | click | choose a name in the list | tap |
+| Slide the map | left-drag | arrows | drag two fingers |
+| Turn | right-drag, or Shift + left-drag | Shift + left or right arrow | twist two fingers |
+| Tilt | right-drag, or Shift + left-drag | Shift + up or down arrow | |
+| Zoom | scroll, or middle-drag | `+` `-` | pinch |
+| Whole map | | `0` | |
 
 Every street is also in the list of names, which works from the keyboard.
 
