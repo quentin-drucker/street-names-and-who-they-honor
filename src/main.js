@@ -172,7 +172,7 @@ function fire(s, x, z) {
   fired.add(s.name);
   if (s.year > year) setYear(NOW);
   sync(x === undefined ? undefined : [x, z]);
-  save(); hush();
+  save();
   if (fired.size === fireable.length && !finished) { finished = true; setTimeout(finale, 1600); }
   return true;
 }
@@ -200,7 +200,7 @@ function select(i, { fly = false, at, focus = false } = {}) {
   if (s.name !== picked && s.on) ping(s.length, 0, .6);
   if (!e) tap();
   fire(s, ...(at ?? []));
-  picked = s.name; $('hint').className = 'gone';
+  picked = s.name;
   const kin = e?.family ? streets.filter(o => o !== s && o.info?.family === e.family) : [];
   openCard(s.kind?.color ?? '#74402b', s.kind?.ink ?? '#fff',
     el('header', {}, el('h2', { textContent: s.name }), el('p', { textContent: e?.year ? `Named in ${e.year}` : e && e.kind !== 'number' ? 'Year of naming not found' : e ? 'A number' : 'Bare copper' })),
@@ -233,9 +233,21 @@ function toast(text, undo) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').className = ''; }, 8000);
 }
 const touch = matchMedia('(pointer: coarse)').matches;
-$('hint').textContent = touch ? 'Slide a finger along the streets to fire them. Tap one to read its story. Two fingers move the map.' : 'Sweep the flame across the streets. Click one to read its story. Drag to move, scroll to zoom, right-drag to turn.';
-let swept = 0;
-function hush() { if (++swept > 6) $('hint').className = 'gone'; }
+
+// The guide to the controls greets every visit, on the page for this kind of device.
+const guide = $('guide');
+function showDevice(d) {
+  for (const x of guide.querySelectorAll('[data-for]')) x.hidden = x.dataset.for !== d;
+  for (const x of guide.querySelectorAll('[data-device]')) x.ariaPressed = String(x.dataset.device === d);
+  guide.querySelector('.scroll').scrollTop = 0;
+}
+function openGuide() { if (guide.open) return; showDevice(touch ? 'touch' : 'computer'); guide.showModal(); }
+for (const b of guide.querySelectorAll('[data-device]')) b.onclick = () => showDevice(b.dataset.device);
+$('guide-open').onclick = openGuide;
+$('guide-close').onclick = () => guide.close();
+guide.onclick = e => { if (e.target === guide) guide.close(); };
+guide.onclose = () => canvas.focus({ preventScroll: true }); // so that the arrow keys work at once
+addEventListener('pageshow', e => { if (e.persisted) openGuide(); }); // back to a page the browser kept alive
 
 // legend
 const groups = [...Object.entries(KINDS).map(([id, k]) => ({ id, ...k })), { id: 'bare', label: 'No source found yet', color: '#74402b' }];
@@ -320,6 +332,7 @@ Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 
 controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.listenToKeyEvents(canvas);
+controls.keyPanSpeed = 45; controls.keyRotateSpeed = 12;
 const VIEW = new THREE.Vector3(-.42, 1.18, .72).normalize();
 /** The closest view that fits the whole map into the part of the screen the panels leave free. */
 function homeSpot() {
@@ -362,6 +375,9 @@ addEventListener('resize', resize);
 // --- pointer ------------------------------------------------------------------------
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
 const fingers = new Map();
+let pinched = false; // stays true until every finger is up, so that ending a pinch fires nothing
+const UP = new THREE.Vector3(0, 1, 0);
+const angle = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
 let last = null, down = null, hover = -1, held = false;
 function onGround(e) {
   ndc.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
@@ -390,29 +406,49 @@ function showTip(e) {
   tip.style.transform = `translate(${Math.min(innerWidth - w - 8, e.clientX + 20)}px, ${e.clientY + 24 + h > innerHeight ? e.clientY - h - 40 : e.clientY + 24}px)`;
 }
 canvas.addEventListener('pointerdown', e => {
-  wake(); fingers.set(e.pointerId, 1); down = [e.clientX, e.clientY, fingers.size]; held = e.pointerType !== 'touch';
+  wake(); fingers.set(e.pointerId, [e.clientX, e.clientY]); pinched = fingers.size > 1; down = [e.clientX, e.clientY, fingers.size]; held = e.pointerType !== 'touch';
   if (e.pointerType === 'touch') { last = null; hover = -1; }
 });
 canvas.addEventListener('pointermove', e => {
+  if (fingers.has(e.pointerId)) {
+    const was = fingers.size === 2 && angle();
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) { // a twist turns the map with the fingers
+      const turn = angle() - was;
+      camera.position.sub(controls.target).applyAxisAngle(UP, Math.atan2(Math.sin(turn), Math.cos(turn))).add(controls.target);
+    }
+  }
   const p = onGround(e), moved = down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 7;
   if (held && moved) { canvas.classList.add('moving'); lit = 0; $('tip').classList.remove('on'); last = null; return; }
-  if (!p || fingers.size > 1 || (e.pointerType === 'touch' && !moved)) { last = null; return; }
+  if (!p || pinched || (e.pointerType === 'touch' && !moved)) { last = null; return; }
   lit = 1; torchAt(p); sweep(p); showTip(e);
 });
 const release = e => {
-  const tapped = e.type === 'pointerup' && down && down[2] === 1 && fingers.size === 1 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 7;
+  const tapped = e.type === 'pointerup' && down && !pinched && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 7;
   fingers.delete(e.pointerId); canvas.classList.remove('moving');
   if (e.pointerType === 'touch') { lit = 0; hover = -1; }
   if (tapped && e.button === 0) {
     const p = onGround(e), i = p ? streetAt(streets, ...p, slack() * 1.5) : -1;
     if (i >= 0) { opener = canvas; select(i, { at: p }); } else if (!$('card').hidden) closeCard();
   }
-  held = false; last = null; if (!fingers.size) down = null;
+  held = false; last = null; if (!fingers.size) { down = null; pinched = false; }
 };
 canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
 canvas.addEventListener('pointerleave', () => { lit = 0; last = null; hover = -1; $('tip').classList.remove('on'); });
-addEventListener('keydown', e => { wake(); if (e.key === 'Escape') { if (!$('card').hidden) closeCard(); else if ($('legend').classList.contains('open')) $('names-toggle').click(); } });
+function zoomBy(k) {
+  const arm = camera.position.clone().sub(controls.target);
+  glide(arm.setLength(THREE.MathUtils.clamp(arm.length() * k, controls.minDistance, controls.maxDistance)).add(controls.target), controls.target.clone());
+}
+addEventListener('keydown', e => {
+  wake();
+  if (guide.open || e.ctrlKey || e.metaKey || e.altKey) return; // the guide closes itself, and Ctrl + is the browser's own zoom
+  if (e.key === '?') openGuide();
+  else if (e.key === '+' || e.key === '=') zoomBy(.75);
+  else if (e.key === '-' || e.key === '_') zoomBy(1 / .75);
+  else if (e.key === '0') home(true);
+  if (e.key === 'Escape') { if (!$('card').hidden) closeCard(); else if ($('legend').classList.contains('open')) $('names-toggle').click(); }
+});
 addEventListener('pointerdown', wake);
 let lit = 0;
 const torchAt = ([x, z]) => { flame.position.set(x, TOP, z); torch.position.set(x, .7, z); };
@@ -459,4 +495,5 @@ resize(); showSound(); sync(undefined, true);
 setYear(NOW);
 renderer.setAnimationLoop(frame);
 document.body.dataset.ready = 'yes';
+openGuide();
 if (!fired.size) setTimeout(() => { if (!fired.size) fire(streets[byName.get('Yesler Way')], -1, 2.6); }, 900);

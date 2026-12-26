@@ -80,8 +80,36 @@ a { color: inherit; text-underline-offset: 3px; }
 #toast { position: fixed; bottom: 104px; left: 50%; translate: -50% 12px; background: var(--ink); color: #fff; border-radius: 7px; padding: 12px 18px 9px; font-weight: 600; opacity: 0; visibility: hidden; transition: .2s; max-width: calc(100% - 40px); }
 #toast.on { opacity: 1; translate: -50% 0; visibility: visible; }
 #toast button { border: 0; background: none; color: #ffd27a; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; margin-left: 10px; padding: 6px; }
-#hint { position: fixed; bottom: 104px; left: 50%; translate: -50% 0; margin: 0; padding: 10px 17px 7px; border-radius: 7px; background: rgb(35 42 51 / .86); color: #fff; font-weight: 600; pointer-events: none; transition: opacity .5s; text-align: center; width: max-content; max-width: calc(100% - 40px); text-wrap: balance; }
-#hint.gone, #toast.on + #hint { opacity: 0; }
+
+#guide { width: min(720px, calc(100% - 24px)); max-height: min(780px, calc(100% - 24px)); padding: 8px; color: inherit; overflow: hidden; }
+#guide[open] { display: flex; flex-direction: column; }
+#guide::backdrop { background: rgb(30 48 43 / .5); }
+#guide header { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 17px 18px 13px; }
+#guide h2 { margin: 0; font-size: 29px; line-height: 1; font-weight: 800; letter-spacing: -.015em; }
+#guide h3 { margin: 19px 0 9px; font-size: 18px; line-height: 1.2; font-weight: 800; }
+#guide section > h3:first-child { margin-top: 3px; }
+.device { display: flex; }
+.device button { border: 1.500px solid var(--ink); background: none; padding: 9px 14px 6px; font-weight: 650; }
+.device button:first-child { border-radius: 6px 0 0 6px; border-right: 0; }
+.device button:last-child { border-radius: 0 6px 6px 0; }
+.device [aria-pressed=true] { background: var(--ink); color: #fff; }
+/* The fade says that there is more below. */
+#guide .scroll { padding: 2px 18px 34px; overscroll-behavior: contain; mask: linear-gradient(#000 calc(100% - 34px), transparent); }
+#guide ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+#guide li { display: flex; gap: 12px; }
+#guide li b { font-weight: 750; font-size: 16px; }
+#guide li p { margin: 1px 0 0; text-wrap: pretty; }
+#guide svg { flex: none; width: 38px; height: 46px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#guide svg .on { fill: #f0a41c; }
+#guide svg text { fill: var(--ink); stroke: none; font: 800 17px 'Overpass Variable', sans-serif; text-anchor: middle; }
+#guide dl { margin: 0; display: grid; gap: 8px; }
+#guide dl div { display: grid; grid-template-columns: 172px 1fr; gap: 14px; }
+#guide .keys { grid-template-columns: 1fr 1fr; gap: 9px 24px; } #guide .keys div { grid-template-columns: 124px 1fr; }
+#guide dt { font-weight: 700; } #guide dd { margin: 0; }
+kbd { display: inline-block; min-width: 25px; padding: 3px 6px 0; border: 1.500px solid var(--ink); border-bottom-width: 3px; border-radius: 5px; background: #fff; font: 700 13px/1.35 'Overpass Variable', sans-serif; text-align: center; }
+#guide footer { padding: 11px 18px 15px; border-top: 1.500px solid rgb(35 42 51 / .2); }
+#guide-close { width: 100%; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 750; font-size: 17px; padding: 14px 10px 10px; }
+#guide-close:hover { background: #38424f; }
 
 @media (max-width: 1080px) {
   #names-toggle { display: block; }
@@ -92,8 +120,14 @@ a { color: inherit; text-underline-offset: 3px; }
   .title { left: 10px; right: 10px; top: 10px; width: auto; padding: 13px 17px 9px; }
   h1 { font-size: 22px; } h1 span { font-size: 17px; margin-top: 1px; }
   .title p { margin-top: 4px; font-size: 14px; }
-  .tools { top: 103px; left: 10px; right: 10px; gap: 6px; }
-  .small { flex: 1; padding: 13px 4px 10px; font-size: 14px; }
+  .tools { top: 103px; left: 10px; right: 10px; gap: 5px; }
+  .small { flex: auto; padding: 13px 4px 10px; font-size: 13px; white-space: nowrap; }
+  #guide header { padding: 14px 14px 10px; } #guide h2 { font-size: 25px; }
+  #guide .scroll { padding: 2px 14px 34px; } #guide footer { padding: 10px 14px 13px; }
+  #guide ul { grid-template-columns: 1fr; }
+  #guide dl div { grid-template-columns: 1fr; gap: 0; }
+  #guide .keys { grid-template-columns: 1fr; } #guide .keys div { grid-template-columns: 136px 1fr; gap: 10px; }
+  .device { width: 100%; } .device button { flex: 1; padding: 12px 6px 9px; }
   #legend { left: 10px; right: 10px; width: auto; top: 156px; max-height: calc(100% - 250px); }
   .names button { padding: 10px 6px 8px; }
   #years { bottom: 10px; width: calc(100% - 20px); gap: 10px; padding: 11px; }
@@ -102,7 +136,11 @@ a { color: inherit; text-underline-offset: 3px; }
   #card { left: 10px; right: 10px; bottom: 10px; top: auto; width: auto; max-height: 56%; z-index: 4; }
   #card h2 { font-size: 26px; }
   #tip { display: none; }
-  #hint { width: calc(100% - 40px); bottom: 90px; }
   #toast { width: max-content; bottom: 90px; }
+}
+@media (max-width: 370px) {
+  .tools { flex-wrap: wrap; }
+  .small { flex: 1 0 30%; }
+  #legend { top: 208px; max-height: calc(100% - 300px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

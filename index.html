@@ -28,6 +28,7 @@
   <button id="fire-all" class="plate small">Fire all</button>
   <button id="reset" class="plate small">Start over</button>
   <button id="sound" class="plate small" aria-pressed="true">Sound on</button>
+  <button id="guide-open" class="plate small" aria-haspopup="dialog">Controls</button>
 </nav>
 
 <section id="legend" class="plate" aria-label="Who the streets honor">
@@ -51,7 +52,73 @@
 
 <div id="tip" class="plate" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
-<p id="hint"></p>
+<dialog id="guide" class="plate" aria-labelledby="guide-title">
+  <header>
+    <h2 id="guide-title">How to get around</h2>
+    <div class="device" role="group" aria-label="Your device">
+      <button type="button" data-device="computer">Computer</button>
+      <button type="button" data-device="touch">Phone or tablet</button>
+    </div>
+  </header>
+  <div class="scroll" tabindex="0" role="region" aria-label="Controls">
+  <section data-for="computer">
+    <h3>Move around</h3>
+    <ul>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><path class="on" d="M18 4a11 11 0 0 0-11 11v5h11z"/><rect x="7" y="4" width="24" height="37" rx="12"/><path d="M7 20h24M19 4v16"/></svg><div><b>Slide the map</b><p>Hold the left button and drag.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><path class="on" d="M20 4a11 11 0 0 1 11 11v5H20z"/><rect x="7" y="4" width="24" height="37" rx="12"/><path d="M7 20h24M19 4v16"/></svg><div><b>Turn and tilt</b><p>Hold the right button and drag. No right button? Hold <kbd>Shift</kbd> and drag with the left one.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><rect x="7" y="4" width="24" height="37" rx="12"/><path d="M7 20h24M19 4v16"/><rect class="on" x="15" y="8" width="8" height="13" rx="4"/></svg><div><b>Zoom</b><p>Scroll, or hold the middle button and drag. On a trackpad, scroll or pinch. It zooms toward the pointer.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><rect class="on" x="5" y="9" width="28" height="28" rx="6"/><text x="19" y="29">0</text></svg><div><b>See the whole map</b><p>Press <kbd>0</kbd> whenever you are lost.</p></div></li>
+    </ul>
+    <h3>Streets</h3>
+    <ul>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><rect x="7" y="4" width="24" height="37" rx="12"/><path d="M7 20h24M19 4v16"/></svg><div><b>Fire a street</b><p>Just move the pointer across it, no button needed.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><path class="on" d="M18 4a11 11 0 0 0-11 11v5h11z"/><rect x="7" y="4" width="24" height="37" rx="12"/><path d="M7 20h24M19 4v16"/></svg><div><b>Read its story</b><p>Click the street. Click off the streets to close the card.</p></div></li>
+    </ul>
+    <h3>Keyboard</h3>
+    <dl class="keys">
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>Slide the map (click it first)</dd></div>
+      <div><dt><kbd>Shift</kbd> + arrows</dt><dd>Turn and tilt</dd></div>
+      <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom in and out</dd></div>
+      <div><dt><kbd>0</kbd></dt><dd>See the whole map</dd></div>
+      <div><dt><kbd>Tab</kbd> <kbd>Enter</kbd></dt><dd>Reach and press any button or name</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close a card or this guide</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Open this guide</dd></div>
+    </dl>
+    <h3>Buttons</h3>
+    <dl>
+      <div><dt>Colors and names</dt><dd>In the panel on the left, or behind Names in a small window. Pick a color to see only those streets, and open its list. Pick a name to fly there.</dd></div>
+      <div><dt>Named for a woman, Origin uncertain</dt><dd>Light up only those streets. Press again to see all of them.</dd></div>
+      <div><dt>Play the years</dt><dd>Watch the names arrive from 1853 to today, or drag the slider to any year.</dd></div>
+      <div><dt>Fire all</dt><dd>Melts every street that has a source.</dd></div>
+      <div><dt>Start over</dt><dd>Back to powder and the first view. You can undo it for a few seconds.</dd></div>
+      <div><dt>Sound</dt><dd>Turns the glass and the kiln on or off.</dd></div>
+    </dl>
+  </section>
+  <section data-for="touch">
+    <h3>Move around</h3>
+    <ul>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><circle class="on" cx="12" cy="31" r="5.500"/><circle class="on" cx="25" cy="31" r="5.500"/><path d="M19 21V8M13 14l6-6 6 6"/></svg><div><b>Slide the map</b><p>Drag with two fingers.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><circle class="on" cx="13" cy="29" r="5"/><circle class="on" cx="25" cy="17" r="5"/><path d="M8 34l-4 4M30 12l4-4M4 32v6h6M28 8h6v6"/></svg><div><b>Zoom</b><p>Pinch, or spread two fingers.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><circle class="on" cx="13" cy="23" r="5"/><circle class="on" cx="25" cy="23" r="5"/><path d="M7 12a16 16 0 0 1 24 0M31 5v7h-7"/></svg><div><b>Turn the map</b><p>Twist two fingers, like turning a dial.</p></div></li>
+    </ul>
+    <h3>Streets</h3>
+    <ul>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><circle class="on" cx="10" cy="32" r="6"/><path d="M17 26 30 13M22 13h8v8"/></svg><div><b>Fire streets</b><p>Slide one finger across them.</p></div></li>
+      <li><svg viewBox="0 0 38 46" aria-hidden="true"><circle class="on" cx="19" cy="23" r="6"/><circle cx="19" cy="23" r="13"/></svg><div><b>Read a story</b><p>Tap a street. Tap off the streets, or ×, to close the card.</p></div></li>
+    </ul>
+    <h3>Buttons</h3>
+    <dl>
+      <div><dt>Colors and names</dt><dd>Behind the Names button, or in the panel on the left of a wide screen. Pick a color to see only those streets, and open its list. Pick a name to fly there.</dd></div>
+      <div><dt>Named for a woman, Origin uncertain</dt><dd>Light up only those streets. Press again to see all of them.</dd></div>
+      <div><dt>Play the years</dt><dd>Watch the names arrive from 1853 to today, or drag the slider to any year.</dd></div>
+      <div><dt>Fire all</dt><dd>Melts every street that has a source.</dd></div>
+      <div><dt>Start over</dt><dd>Back to powder and the first view. You can undo it for a few seconds.</dd></div>
+      <div><dt>Sound</dt><dd>Turns the glass and the kiln on or off.</dd></div>
+    </dl>
+  </section>
+  </div>
+  <footer><button type="button" id="guide-close" autofocus>Start exploring</button></footer>
+</dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
